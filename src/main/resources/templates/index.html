@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Todo List</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .container {
+            width: 400px;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        form {
+            display: flex;
+            margin-bottom: 10px;
+        }
+        input[type=text] {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            margin-left: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+        li {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .completed {
+            text-decoration: line-through;
+            color: gray;
+        }
+        a {
+            text-decoration: none;
+            color: #007bff;
+            margin-left: 5px;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Todo List</h1>
+
+    <!-- Add new todo -->
+    <form th:action="@{/add}" method="post" th:object="${newTodo}">
+        <input type="text" th:field="*{title}" placeholder="Enter task..." required />
+        <button type="submit">Add</button>
+    </form>
+
+    <!-- Mark all completed -->
+    <form th:action="@{/complete-all}" method="get" style="margin-bottom: 10px;">
+        <button type="submit">Mark All Completed ✅</button>
+    </form>
+
+    <!-- Todo list -->
+    <ul>
+        <li th:each="todo : ${todos}">
+            <span th:text="${todo.title}" th:classappend="${todo.completed} ? 'completed' : ''"></span>
+            <span>
+                <a th:if="${!todo.completed}" th:href="@{'/complete/' + ${todo.id}}">✅</a>
+                <a href="#" th:onclick="'editTodo('+${todo.id}+')'">✏️</a>
+                <a th:href="@{'/delete/' + ${todo.id}}">🗑️</a>
+            </span>
+        </li>
+    </ul>
+</div>
+
+<!-- Edit todo script -->
+<script>
+    function editTodo(id){
+        const newTitle = prompt("Enter new task name:");
+        if(newTitle && newTitle.trim() !== ""){
+            const form = document.createElement("form");
+            form.method = "POST";
+            form.action = "/edit/" + id;
+
+            const input = document.createElement("input");
+            input.type = "hidden";
+            input.name = "title";
+            input.value = newTitle;
+
+            form.appendChild(input);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+</script>
+</body>
+</html>
